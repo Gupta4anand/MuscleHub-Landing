@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signature Plates — Vehicle Number Price List Generator</title>
+  <script src="template-data.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --panel-2: #17233b;
+      --border: #253453;
+      --gold: #d4a64a;
+      --gold-light: #f0cb75;
+      --text: #f3f6fc;
+      --muted: #93a3c0;
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(90deg, #070d18 0%, #132038 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), #9c7224);
+      color: #070d18;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--gold);
+      background: #1d2c4a;
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      color: #08101e;
+      border-color: var(--gold);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    button.pdf-btn {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+
+    button.pdf-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    button.danger {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    button.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 470px 1fr;
+      gap: 20px;
+      padding: 20px 24px;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pages-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-tab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .page-tab.active {
+      background: rgba(212, 166, 74, 0.18);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gold-light);
+    }
+
+    .rows-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-item {
+      display: grid;
+      grid-template-columns: 34px 1.25fr 1fr;
+      gap: 10px;
+      align-items: center;
+      background: var(--panel-2);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .row-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #0b1528;
+      border: 1px solid rgba(212, 166, 74, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      title: "Slot icon";
+    }
+
+    .field-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-wrap label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--gold);
+      width: 16px;
+      height: 16px;
+    }
+
+    .bulk-box {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: #0c1527;
+      border: 1px dashed var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .bulk-box.open {
+      display: flex;
+    }
+
+    .bulk-box p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .preview-card {
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    canvas {
+      max-width: 100%;
+      max-height: 76vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #13223b;
+      border: 1px solid var(--gold);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SP</div>
+      <div>
+        <h1>Signature Plates Generator</h1>
+        <p>Enter Car Numbers &amp; Rates — Export Single Images or Multi-Page PDF</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnBulkToggle" type="button">📋 Bulk Paste</button>
+      <button id="btnDownloadAll" type="button">🖼️ Download All Images</button>
+      <button id="btnDownloadPdf" class="pdf-btn" type="button">📄 Download Combined PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: EDITOR -->
+    <section class="card">
+      <div class="pages-bar" id="pagesBar"></div>
+
+      <div id="bulkBox" class="bulk-box">
+        <p>
+          Paste multiple lines (5 numbers per page). Format: <code>PB28K0002 350000</code> or <code>PB28K0002 - ₹3,50,000</code>.
+          Extra numbers will automatically create Page 2, Page 3, Page 4, etc.!
+        </p>
+        <textarea id="bulkInput" rows="6" placeholder="PB28K0002 350000&#10;PB12AK0003 350000&#10;PB10BN0003 550000&#10;PB39K0004 250000&#10;PB06BL0005 325000"></textarea>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button id="btnBulkCancel" type="button">Cancel</button>
+          <button id="btnBulkApply" class="primary" type="button">Fill Pages</button>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h2 id="pageHeading">Page 1 — 5 Numbers</h2>
+        <div style="display:flex; gap:6px;">
+          <button id="btnDuplicatePage" type="button" title="Duplicate current page">Duplicate</button>
+          <button id="btnDeletePage" class="danger" type="button" title="Delete current page">Delete</button>
+        </div>
+      </div>
+
+      <div class="rows-list" id="rowsList"></div>
+
+      <div class="options-row">
+        <label class="toggle-label">
+          <input type="checkbox" id="chkAutoRupee" checked />
+          <span>Auto-format digits as ₹ (e.g. 350000 → ₹3,50,000)</span>
+        </label>
+        <button id="btnClearPage" type="button" style="padding:6px 10px; font-size:12px;">Clear Page</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: LIVE PREVIEW -->
+    <section class="card preview-card">
+      <div class="preview-toolbar">
+        <span style="font-size:13px; color:var(--muted);" id="previewInfo">Preview: Page 1 (1050 × 1498 px)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnDownloadWebp" type="button">⬇️ Download WebP</button>
+          <button id="btnDownloadPng" class="primary" type="button">⬇️ Download PNG</button>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="previewCanvas" width="1050" height="1498"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    // Slot geometry measured from "Elegant Navy & Gold Vehicle Number Template.png" (1050 x 1498)
+    const SLOTS = [
+      { icon: "👑", pillY1: 586, pillY2: 689, whiteY1: 590, whiteY2: 685 },
+      { icon: "⛰️", pillY1: 702, pillY2: 805, whiteY1: 706, whiteY2: 801 },
+      { icon: "🛡️", pillY1: 819, pillY2: 922, whiteY1: 823, whiteY2: 918 },
+      { icon: "⭐", pillY1: 935, pillY2: 1038, whiteY1: 939, whiteY2: 1034 },
+      { icon: "💎", pillY1: 1052, pillY2: 1154, whiteY1: 1056, whiteY2: 1150 },
+    ];
+
+    const NAVY_COLOR = "#02162c";
+    const WHITE_LEFT_X = 304;
+    const WHITE_RIGHT_TOP_X = 682;
+    const WHITE_RIGHT_BOT_X = 656;
+    const NAVY_EXT_RIGHT_X = 820;
+    const RATE_CENTER_X = 762;
+    const RATE_MAX_W = 162;
+
+    const DEFAULT_PAGE = () => [
+      { number: "PB28K0002", rate: "350000" },
+      { number: "PB12AK0003", rate: "350000" },
+      { number: "PB10BN0003", rate: "550000" },
+      { number: "PB39K0004", rate: "250000" },
+      { number: "PB06BL0005", rate: "325000" },
+    ];
+
+    const EMPTY_PAGE = () => Array.from({ length: 5 }, () => ({ number: "", rate: "" }));
+
+    let state = {
+      pages: [DEFAULT_PAGE()],
+      activePage: 0,
+      autoRupee: true,
+    };
+
+    try {
+      const saved = localStorage.getItem("sp_generator_state_v1");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
+          state = parsed;
+        }
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem("sp_generator_state_v1", JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // Load base template image
+    const templateImg = new Image();
+    let templateReady = false;
+    templateImg.onload = () => {
+      templateReady = true;
+      renderPreview();
+    };
+    templateImg.src = window.TEMPLATE_DATA_URL;
+
+    function formatRate(raw) {
+      const val = (raw || "").trim();
+      if (!val) return "";
+      if (!state.autoRupee) return val;
+      // If pure digits (or digits with commas), format as Indian Rupee
+      const cleaned = val.replace(/[₹,\s]/g, "");
+      if (/^\d+$/.test(cleaned)) {
+        return "₹" + Number(cleaned).toLocaleString("en-IN");
+      }
+      return val;
+    }
+
+    function drawFittedText(ctx, text, centerX, centerY, maxWidth, baseFontSize, fontFamily, color) {
+      let size = baseFontSize;
+      ctx.font = `800 ${size}px ${fontFamily}`;
+      let width = ctx.measureText(text).width;
+      while (width > maxWidth && size > 18) {
+        size -= 1;
+        ctx.font = `800 ${size}px ${fontFamily}`;
+        width = ctx.measureText(text).width;
+      }
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, centerX, centerY);
+    }
+
+    function renderPageToCanvas(canvas, rows) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+
+      const fontStack = `'SF Pro Display', 'Helvetica Neue', 'Arial', sans-serif`;
+
+      SLOTS.forEach((slot, idx) => {
+        const item = rows[idx] || { number: "", rate: "" };
+        const numText = (item.number || "").trim().toUpperCase();
+        const rateText = formatRate(item.rate);
+
+        // Extend the dark navy right cap to hold the rate cleanly (matches output.webp)
+        const yTop = slot.whiteY1 - 2;
+        const yBot = slot.whiteY2 + 2;
+        const cornerRadius = 18;
+
+        ctx.save();
+        ctx.fillStyle = NAVY_COLOR;
+        ctx.beginPath();
+        ctx.moveTo(WHITE_RIGHT_TOP_X, yTop);
+        ctx.lineTo(NAVY_EXT_RIGHT_X, yTop);
+        ctx.lineTo(NAVY_EXT_RIGHT_X, yBot);
+        ctx.lineTo(WHITE_RIGHT_BOT_X - cornerRadius, yBot);
+        ctx.quadraticCurveTo(
+          WHITE_RIGHT_BOT_X + 6,
+          yBot,
+          WHITE_RIGHT_BOT_X + 12,
+          yBot - cornerRadius
+        );
+        ctx.lineTo(WHITE_RIGHT_TOP_X, yTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        const cy = (slot.whiteY1 + slot.whiteY2) / 2 + 2;
+
+        if (numText) {
+          const numCenterX = (WHITE_LEFT_X + WHITE_RIGHT_BOT_X) / 2;
+          const numMaxW = WHITE_RIGHT_BOT_X - WHITE_LEFT_X - 24;
+          drawFittedText(ctx, numText, numCenterX, cy, numMaxW, 56, fontStack, "#09172b");
+        }
+
+        if (rateText) {
+          drawFittedText(ctx, rateText, RATE_CENTER_X, cy, RATE_MAX_W, 31, fontStack, "#ffffff");
+        }
+      });
+    }
+
+    function renderPreview() {
+      if (!templateReady) return;
+      const canvas = document.getElementById("previewCanvas");
+      renderPageToCanvas(canvas, state.pages[state.activePage]);
+      document.getElementById("previewInfo").textContent =
+        `Preview: Page ${state.activePage + 1} of ${state.pages.length} (1050 × 1498 px)`;
+    }
+
+    function renderPagesBar() {
+      const bar = document.getElementById("pagesBar");
+      bar.innerHTML = "";
+      state.pages.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "page-tab" + (i === state.activePage ? " active" : "");
+        btn.textContent = `Page ${i + 1}`;
+        btn.onclick = () => {
+          state.activePage = i;
+          saveState();
+          renderUI();
+        };
+        bar.appendChild(btn);
+      });
+
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      addBtn.textContent = "+ Add Page";
+      addBtn.onclick = () => {
+        state.pages.push(EMPTY_PAGE());
+        state.activePage = state.pages.length - 1;
+        saveState();
+        renderUI();
+      };
+      bar.appendChild(addBtn);
+    }
+
+    function renderRowsEditor() {
+      const list = document.getElementById("rowsList");
+      list.innerHTML = "";
+      const rows = state.pages[state.activePage];
+
+      document.getElementById("pageHeading").textContent =
+        `Page ${state.activePage + 1} — 5 Numbers`;
+      document.getElementById("btnDeletePage").disabled = state.pages.length <= 1;
+
+      SLOTS.forEach((slot, idx) => {
+        const row = rows[idx] || { number: "", rate: "" };
+        const el = document.createElement("div");
+        el.className = "row-item";
+
+        const badge = document.createElement("div");
+        badge.className = "row-badge";
+        badge.textContent = slot.icon;
+
+        const numWrap = document.createElement("div");
+        numWrap.className = "field-wrap";
+        const numLbl = document.createElement("label");
+        numLbl.textContent = `Car Number ${idx + 1}`;
+        const numInp = document.createElement("input");
+        numInp.type = "text";
+        numInp.placeholder = "e.g. PB28K0002";
+        numInp.value = row.number;
+        numInp.oninput = (e) => {
+          state.pages[state.activePage][idx].number = e.target.value.toUpperCase();
+          saveState();
+          renderPreview();
+        };
+        numWrap.append(numLbl, numInp);
+
+        const rateWrap = document.createElement("div");
+        rateWrap.className = "field-wrap";
+        const rateLbl = document.createElement("label");
+        rateLbl.textContent = `Rate ${idx + 1}`;
+        const rateInp = document.createElement("input");
+        rateInp.type = "text";
+        rateInp.placeholder = "e.g. 350000";
+        rateInp.value = row.rate;
+        rateInp.oninput = (e) => {
+          state.pages[state.activePage][idx].rate = e.target.value;
+          saveState();
+          renderPreview();
+        };
+        rateWrap.append(rateLbl, rateInp);
+
+        el.append(badge, numWrap, rateWrap);
+        list.appendChild(el);
+      });
+    }
+
+    function renderUI() {
+      document.getElementById("chkAutoRupee").checked = state.autoRupee;
+      renderPagesBar();
+      renderRowsEditor();
+      renderPreview();
+    }
+
+    // Download helpers
+    function triggerDownload(blobOrDataUrl, filename) {
+      const a = document.createElement("a");
+      if (blobOrDataUrl instanceof Blob) {
+        const url = URL.createObjectURL(blobOrDataUrl);
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } else {
+        a.href = blobOrDataUrl;
+        a.download = filename;
+        a.click();
+      }
+    }
+
+    function renderOffscreen(pageRows) {
+      const c = document.createElement("canvas");
+      c.width = 1050;
+      c.height = 1498;
+      renderPageToCanvas(c, pageRows);
+      return c;
+    }
+
+    document.getElementById("btnDownloadPng").onclick = () => {
+      if (!templateReady) return;
+      const canvas = renderOffscreen(state.pages[state.activePage]);
+      triggerDownload(
+        canvas.toDataURL("image/png"),
+        `signature-plates-page-${state.activePage + 1}.png`
+      );
+      showToast(`Downloaded Page ${state.activePage + 1} PNG`);
+    };
+
+    document.getElementById("btnDownloadWebp").onclick = () => {
+      if (!templateReady) return;
+      const canvas = renderOffscreen(state.pages[state.activePage]);
+      triggerDownload(
+        canvas.toDataURL("image/webp", 0.95),
+        `signature-plates-page-${state.activePage + 1}.webp`
+      );
+      showToast(`Downloaded Page ${state.activePage + 1} WebP`);
+    };
+
+    document.getElementById("btnDownloadAll").onclick = () => {
+      if (!templateReady) return;
+      state.pages.forEach((rows, idx) => {
+        setTimeout(() => {
+          const canvas = renderOffscreen(rows);
+          triggerDownload(
+            canvas.toDataURL("image/png"),
+            `signature-plates-page-${idx + 1}.png`
+          );
+        }, idx * 250);
+      });
+      showToast(`Downloading ${state.pages.length} PNG images...`);
+    };
+
+    // Pure-JS Multi-Page PDF Generator (Zero external dependencies, works 100% offline)
+    function base64ToUint8Array(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function buildMultiPagePdf(jpegPages, imgW, imgH) {
+      // PDF page size in points (72 dpi), matching image aspect ratio at A4 width
+      const pageW = 595.28;
+      const pageH = Number((pageW * (imgH / imgW)).toFixed(2));
+      const enc = new TextEncoder();
+
+      const chunks = [];
+      let offset = 0;
+      const offsets = [0]; // 1-based object offsets
+
+      function pushBytes(u8) {
+        chunks.push(u8);
+        offset += u8.length;
+      }
+
+      function pushStr(str) {
+        pushBytes(enc.encode(str));
+      }
+
+      pushStr("%PDF-1.4\n%\xFF\xFF\xFF\xFF\n");
+
+      const pageCount = jpegPages.length;
+      const pageObjIds = [];
+      for (let i = 0; i < pageCount; i++) {
+        pageObjIds.push(3 + i * 3);
+      }
+
+      // 1: Catalog
+      offsets[1] = offset;
+      pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+      // 2: Pages
+      offsets[2] = offset;
+      const kidsStr = pageObjIds.map((id) => `${id} 0 R`).join(" ");
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [ ${kidsStr} ] /Count ${pageCount} >>\nendobj\n`);
+
+      // Pages, Contents, Images
+      for (let i = 0; i < pageCount; i++) {
+        const pageId = 3 + i * 3;
+        const contentId = pageId + 1;
+        const imgId = pageId + 2;
+        const jpegBytes = jpegPages[i];
+
+        offsets[pageId] = offset;
+        pushStr(
+          `${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] ` +
+          `/Resources << /XObject << /Im0 ${imgId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`
+        );
+
+        const streamStr = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+        offsets[contentId] = offset;
+        pushStr(
+          `${contentId} 0 obj\n<< /Length ${streamStr.length} >>\nstream\n${streamStr}endstream\nendobj\n`
+        );
+
+        offsets[imgId] = offset;
+        pushStr(
+          `${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`
+        );
+        pushBytes(jpegBytes);
+        pushStr("\nendstream\nendobj\n");
+      }
+
+      const xrefOffset = offset;
+      const totalObjs = 2 + pageCount * 3;
+      pushStr(`xref\n0 ${totalObjs + 1}\n`);
+      pushStr("0000000000 65535 f \n");
+      for (let id = 1; id <= totalObjs; id++) {
+        const off = String(offsets[id]).padStart(10, "0");
+        pushStr(`${off} 00000 n \n`);
+      }
+
+      pushStr(
+        `trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
+      );
+
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    document.getElementById("btnDownloadPdf").onclick = () => {
+      if (!templateReady) return;
+      const jpegPages = state.pages.map((rows) => {
+        const canvas = renderOffscreen(rows);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.94);
+        const b64 = dataUrl.split(",")[1];
+        return base64ToUint8Array(b64);
+      });
+
+      const pdfBlob = buildMultiPagePdf(jpegPages, 1050, 1498);
+      triggerDownload(pdfBlob, `signature-plates-${state.pages.length}-pages.pdf`);
+      showToast(`Generated ${state.pages.length}-page PDF!`);
+    };
+
+    // Page actions
+    document.getElementById("btnDuplicatePage").onclick = () => {
+      const copy = state.pages[state.activePage].map((r) => ({ ...r }));
+      state.pages.splice(state.activePage + 1, 0, copy);
+      state.activePage += 1;
+      saveState();
+      renderUI();
+    };
+
+    document.getElementById("btnDeletePage").onclick = () => {
+      if (state.pages.length <= 1) return;
+      state.pages.splice(state.activePage, 1);
+      if (state.activePage >= state.pages.length) {
+        state.activePage = state.pages.length - 1;
+      }
+      saveState();
+      renderUI();
+    };
+
+    document.getElementById("btnClearPage").onclick = () => {
+      state.pages[state.activePage] = EMPTY_PAGE();
+      saveState();
+      renderUI();
+    };
+
+    document.getElementById("chkAutoRupee").onchange = (e) => {
+      state.autoRupee = e.target.checked;
+      saveState();
+      renderPreview();
+    };
+
+    // Bulk paste
+    const bulkBox = document.getElementById("bulkBox");
+    document.getElementById("btnBulkToggle").onclick = () => {
+      bulkBox.classList.toggle("open");
+    };
+    document.getElementById("btnBulkCancel").onclick = () => {
+      bulkBox.classList.remove("open");
+    };
+    document.getElementById("btnBulkApply").onclick = () => {
+      const raw = document.getElementById("bulkInput").value.trim();
+      if (!raw) return;
+      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const parsed = lines.map((line) => {
+        // Split by tab, comma, dash, pipe, or multiple spaces / last space
+        const match = line.match(/^([A-Za-z0-9]+)\s*[-|,\t:]?\s*(.*)$/);
+        if (match) {
+          return { number: match[1].toUpperCase(), rate: match[2].trim() };
+        }
+        return { number: line.toUpperCase(), rate: "" };
+      });
+
+      const newPages = [];
+      for (let i = 0; i < parsed.length; i += 5) {
+        const chunk = parsed.slice(i, i + 5);
+        while (chunk.length < 5) chunk.push({ number: "", rate: "" });
+        newPages.push(chunk);
+      }
+
+      if (newPages.length > 0) {
+        state.pages = newPages;
+        state.activePage = 0;
+        saveState();
+        renderUI();
+        bulkBox.classList.remove("open");
+        showToast(`Loaded ${parsed.length} numbers across ${newPages.length} page(s)`);
+      }
+    };
+
+    renderUI();
+  </script>
+</body>
+</html>

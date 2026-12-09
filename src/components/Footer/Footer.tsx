@@ -90,6 +90,14 @@ export function Footer() {
                 <span className="text-sm text-red-500">{errors.email.message}</span>
               )}
             </form>
+            <div className="mt-4">
+              <a
+                href="/signature/index.html"
+                className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors"
+              >
+                Signature
+              </a>
+            </div>
           </div>
 
         </div>
