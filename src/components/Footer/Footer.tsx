@@ -91,12 +91,12 @@ export function Footer() {
               )}
             </form>
             <div className="mt-4">
-              <a
-                href="/signature/index.html"
+              <Link
+                to="/signature"
                 className="text-sm text-gray-500 hover:text-gray-900 dark:hover:text-white transition-colors"
               >
                 Signature
-              </a>
+              </Link>
             </div>
           </div>
 
