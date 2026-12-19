@@ -215,6 +215,43 @@
       border: 1px solid var(--border);
     }
 
+    .row-item.no-rate {
+      grid-template-columns: 34px 1fr;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #0a1222;
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: transparent;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, rgba(240, 203, 117, 0.2), rgba(212, 166, 74, 0.14));
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
     .row-badge {
       width: 34px;
       height: 34px;
@@ -386,7 +423,7 @@
 
       <div id="bulkBox" class="bulk-box">
         <p>
-          Paste multiple lines (5 numbers per page). Format: <code>PB28K0002 350000</code> or <code>PB28K0002 - ₹3,50,000</code>.
+          Paste multiple lines (5 numbers per page). Format: <code>PB28K0002 350000</code>, <code>PB28K0002 - ₹3,50,000</code>, or just <code>PB28K0002</code> (without rate).
           Extra numbers will automatically create Page 2, Page 3, Page 4, etc.!
         </p>
         <textarea id="bulkInput" rows="6" placeholder="PB28K0002 350000&#10;PB12AK0003 350000&#10;PB10BN0003 550000&#10;PB39K0004 250000&#10;PB06BL0005 325000"></textarea>
@@ -394,6 +431,11 @@
           <button id="btnBulkCancel" type="button">Cancel</button>
           <button id="btnBulkApply" class="primary" type="button">Fill Pages</button>
         </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Display Mode">
+        <button type="button" id="btnModeWithRate" class="mode-btn active">💰 With Rate</button>
+        <button type="button" id="btnModeNumberOnly" class="mode-btn">🚗 Number Only (No Rate)</button>
       </div>
 
       <div class="section-title">
@@ -446,6 +488,8 @@
     const WHITE_LEFT_X = 304;
     const WHITE_RIGHT_TOP_X = 682;
     const WHITE_RIGHT_BOT_X = 656;
+    const WHITE_FULL_CENTER_X = 582;
+    const WHITE_FULL_MAX_W = 510;
     const NAVY_EXT_RIGHT_X = 820;
     const RATE_CENTER_X = 762;
     const RATE_MAX_W = 162;
@@ -464,6 +508,7 @@
       pages: [DEFAULT_PAGE()],
       activePage: 0,
       autoRupee: true,
+      showRate: true,
     };
 
     try {
@@ -471,7 +516,7 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-          state = parsed;
+          state = { showRate: true, autoRupee: true, ...parsed };
         }
       }
     } catch (_) {}
@@ -537,40 +582,46 @@
         const item = rows[idx] || { number: "", rate: "" };
         const numText = (item.number || "").trim().toUpperCase();
         const rateText = formatRate(item.rate);
-
-        // Extend the dark navy right cap to hold the rate cleanly (matches output.webp)
-        const yTop = slot.whiteY1 - 2;
-        const yBot = slot.whiteY2 + 2;
-        const cornerRadius = 18;
-
-        ctx.save();
-        ctx.fillStyle = NAVY_COLOR;
-        ctx.beginPath();
-        ctx.moveTo(WHITE_RIGHT_TOP_X, yTop);
-        ctx.lineTo(NAVY_EXT_RIGHT_X, yTop);
-        ctx.lineTo(NAVY_EXT_RIGHT_X, yBot);
-        ctx.lineTo(WHITE_RIGHT_BOT_X - cornerRadius, yBot);
-        ctx.quadraticCurveTo(
-          WHITE_RIGHT_BOT_X + 6,
-          yBot,
-          WHITE_RIGHT_BOT_X + 12,
-          yBot - cornerRadius
-        );
-        ctx.lineTo(WHITE_RIGHT_TOP_X, yTop);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
         const cy = (slot.whiteY1 + slot.whiteY2) / 2 + 2;
 
-        if (numText) {
-          const numCenterX = (WHITE_LEFT_X + WHITE_RIGHT_BOT_X) / 2;
-          const numMaxW = WHITE_RIGHT_BOT_X - WHITE_LEFT_X - 24;
-          drawFittedText(ctx, numText, numCenterX, cy, numMaxW, 56, fontStack, "#09172b");
-        }
+        if (state.showRate) {
+          // Extend the dark navy right cap to hold the rate cleanly (matches output.webp)
+          const yTop = slot.whiteY1 - 2;
+          const yBot = slot.whiteY2 + 2;
+          const cornerRadius = 18;
 
-        if (rateText) {
-          drawFittedText(ctx, rateText, RATE_CENTER_X, cy, RATE_MAX_W, 31, fontStack, "#ffffff");
+          ctx.save();
+          ctx.fillStyle = NAVY_COLOR;
+          ctx.beginPath();
+          ctx.moveTo(WHITE_RIGHT_TOP_X, yTop);
+          ctx.lineTo(NAVY_EXT_RIGHT_X, yTop);
+          ctx.lineTo(NAVY_EXT_RIGHT_X, yBot);
+          ctx.lineTo(WHITE_RIGHT_BOT_X - cornerRadius, yBot);
+          ctx.quadraticCurveTo(
+            WHITE_RIGHT_BOT_X + 6,
+            yBot,
+            WHITE_RIGHT_BOT_X + 12,
+            yBot - cornerRadius
+          );
+          ctx.lineTo(WHITE_RIGHT_TOP_X, yTop);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          if (numText) {
+            const numCenterX = (WHITE_LEFT_X + WHITE_RIGHT_BOT_X) / 2;
+            const numMaxW = WHITE_RIGHT_BOT_X - WHITE_LEFT_X - 24;
+            drawFittedText(ctx, numText, numCenterX, cy, numMaxW, 56, fontStack, "#09172b");
+          }
+
+          if (rateText) {
+            drawFittedText(ctx, rateText, RATE_CENTER_X, cy, RATE_MAX_W, 31, fontStack, "#ffffff");
+          }
+        } else {
+          // Number Only mode: keep full white pill and center car number across it
+          if (numText) {
+            drawFittedText(ctx, numText, WHITE_FULL_CENTER_X, cy, WHITE_FULL_MAX_W, 60, fontStack, "#09172b");
+          }
         }
       });
     }
@@ -623,7 +674,7 @@
       SLOTS.forEach((slot, idx) => {
         const row = rows[idx] || { number: "", rate: "" };
         const el = document.createElement("div");
-        el.className = "row-item";
+        el.className = "row-item" + (state.showRate ? "" : " no-rate");
 
         const badge = document.createElement("div");
         badge.className = "row-badge";
@@ -644,28 +695,36 @@
         };
         numWrap.append(numLbl, numInp);
 
-        const rateWrap = document.createElement("div");
-        rateWrap.className = "field-wrap";
-        const rateLbl = document.createElement("label");
-        rateLbl.textContent = `Rate ${idx + 1}`;
-        const rateInp = document.createElement("input");
-        rateInp.type = "text";
-        rateInp.placeholder = "e.g. 350000";
-        rateInp.value = row.rate;
-        rateInp.oninput = (e) => {
-          state.pages[state.activePage][idx].rate = e.target.value;
-          saveState();
-          renderPreview();
-        };
-        rateWrap.append(rateLbl, rateInp);
+        if (state.showRate) {
+          const rateWrap = document.createElement("div");
+          rateWrap.className = "field-wrap";
+          const rateLbl = document.createElement("label");
+          rateLbl.textContent = `Rate ${idx + 1}`;
+          const rateInp = document.createElement("input");
+          rateInp.type = "text";
+          rateInp.placeholder = "e.g. 350000";
+          rateInp.value = row.rate;
+          rateInp.oninput = (e) => {
+            state.pages[state.activePage][idx].rate = e.target.value;
+            saveState();
+            renderPreview();
+          };
+          rateWrap.append(rateLbl, rateInp);
+          el.append(badge, numWrap, rateWrap);
+        } else {
+          el.append(badge, numWrap);
+        }
 
-        el.append(badge, numWrap, rateWrap);
         list.appendChild(el);
       });
     }
 
     function renderUI() {
-      document.getElementById("chkAutoRupee").checked = state.autoRupee;
+      const chkAutoRupee = document.getElementById("chkAutoRupee");
+      chkAutoRupee.checked = state.autoRupee;
+      chkAutoRupee.closest(".toggle-label").style.display = state.showRate ? "flex" : "none";
+      document.getElementById("btnModeWithRate").classList.toggle("active", state.showRate);
+      document.getElementById("btnModeNumberOnly").classList.toggle("active", !state.showRate);
       renderPagesBar();
       renderRowsEditor();
       renderPreview();
@@ -862,6 +921,20 @@
       state.autoRupee = e.target.checked;
       saveState();
       renderPreview();
+    };
+
+    document.getElementById("btnModeWithRate").onclick = () => {
+      if (state.showRate) return;
+      state.showRate = true;
+      saveState();
+      renderUI();
+    };
+
+    document.getElementById("btnModeNumberOnly").onclick = () => {
+      if (!state.showRate) return;
+      state.showRate = false;
+      saveState();
+      renderUI();
     };
 
     // Bulk paste
