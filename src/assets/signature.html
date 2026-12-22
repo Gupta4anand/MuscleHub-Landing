@@ -252,6 +252,152 @@
       color: var(--gold-light);
     }
 
+    .template-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .template-bar-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+    }
+
+    .template-compact-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .template-select {
+      width: 100%;
+      background: #0a1222;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .template-select:focus {
+      border-color: var(--gold);
+    }
+
+    .gallery-open-btn {
+      padding: 9px 12px;
+      font-size: 12px;
+      border-color: rgba(212, 166, 74, 0.5);
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    /* Dedicated Formats Gallery Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 9, 18, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 980px;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--gold-light);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .template-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .tpl-card {
+      background: #0a1222;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .tpl-card:hover {
+      border-color: rgba(212, 166, 74, 0.65);
+      transform: translateY(-2px);
+    }
+
+    .tpl-card.active {
+      border-color: var(--gold);
+      background: rgba(212, 166, 74, 0.12);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .tpl-card img {
+      width: 100%;
+      aspect-ratio: 1050 / 1498;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      background: #070d18;
+    }
+
+    .tpl-card span {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tpl-card.active span {
+      color: var(--gold-light);
+    }
+
     .row-badge {
       width: 34px;
       height: 34px;
@@ -342,6 +488,48 @@
       line-height: 1.45;
     }
 
+    .ocr-status {
+      font-size: 12px;
+      color: var(--gold-light);
+      font-weight: 600;
+      display: none;
+    }
+
+    .ocr-status.show {
+      display: block;
+    }
+
+    .upload-preview-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .upload-preview-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .upload-thumb-box {
+      background: #070d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 180px;
+    }
+
+    .upload-thumb-box img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 6px;
+      display: block;
+    }
+
     .preview-card {
       align-items: center;
       justify-content: flex-start;
@@ -410,6 +598,8 @@
       </div>
     </div>
     <div class="header-actions">
+      <input type="file" id="bulkFileInput" accept="image/*,.txt,.csv" style="display:none;" />
+      <button id="btnBulkUpload" type="button">📤 Upload Photo / TXT</button>
       <button id="btnBulkToggle" type="button">📋 Bulk Paste</button>
       <button id="btnDownloadAll" type="button">🖼️ Download All Images</button>
       <button id="btnDownloadPdf" class="pdf-btn" type="button">📄 Download Combined PDF</button>
@@ -423,13 +613,20 @@
 
       <div id="bulkBox" class="bulk-box">
         <p>
-          Paste multiple lines (5 numbers per page). Format: <code>PB28K0002 350000</code>, <code>PB28K0002 - ₹3,50,000</code>, or just <code>PB28K0002</code> (without rate).
-          Extra numbers will automatically create Page 2, Page 3, Page 4, etc.!
+          Paste multiple lines (5 numbers per page): <code>PB28K0002 350000</code>, <code>PB28K0002 - ₹3,50,000</code>, or just <code>PB28K0002</code>.
         </p>
-        <textarea id="bulkInput" rows="6" placeholder="PB28K0002 350000&#10;PB12AK0003 350000&#10;PB10BN0003 550000&#10;PB39K0004 250000&#10;PB06BL0005 325000"></textarea>
+        <textarea id="bulkInput" rows="5" placeholder="PB28K0002 350000&#10;PB12AK0003 350000&#10;PB10BN0003 550000&#10;PB39K0004 250000&#10;PB06BL0005 325000"></textarea>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
-          <button id="btnBulkCancel" type="button">Cancel</button>
+          <button id="btnBulkCancel" type="button">Close</button>
           <button id="btnBulkApply" class="primary" type="button">Fill Pages</button>
+        </div>
+      </div>
+
+      <div class="template-bar">
+        <span class="template-bar-label">Poster Format / Design</span>
+        <div class="template-compact-row">
+          <select id="templateSelect" class="template-select" aria-label="Poster Format"></select>
+          <button type="button" id="btnOpenGallery" class="gallery-open-btn">🎨 Browse All</button>
         </div>
       </div>
 
@@ -472,6 +669,46 @@
     </section>
   </main>
 
+  <div class="modal-backdrop" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Choose Poster Format</h2>
+        <button type="button" id="btnCloseGallery">✕ Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="template-gallery-grid" id="templateGalleryGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <h2 id="uploadModalTitle">Upload &amp; Extract Preview</h2>
+        <button type="button" id="btnCloseUploadModal">✕ Close</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px;">
+        <div id="ocrStatus" class="ocr-status"></div>
+        <div class="upload-preview-layout">
+          <div class="upload-thumb-box" id="uploadThumbBox">
+            <img id="uploadPreviewImg" alt="Uploaded preview" style="display:none;" />
+            <span id="uploadFileLabel" style="font-size:12px; color:var(--muted); display:none;"></span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <label for="uploadExtractedText" style="font-size:12px; color:var(--muted); font-weight:600;">
+              Extracted Numbers &amp; Rates (edit if needed):
+            </label>
+            <textarea id="uploadExtractedText" rows="9" placeholder="Extracted lines will appear here..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" id="btnUploadRechoose">📤 Choose Another</button>
+          <button type="button" id="btnUploadApply" class="primary">✅ Fill Selected Format</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="status-toast" id="toast"></div>
 
   <script>
@@ -504,11 +741,124 @@
 
     const EMPTY_PAGE = () => Array.from({ length: 5 }, () => ({ number: "", rate: "" }));
 
+    const TEMPLATES = [
+      { id: "classic", name: "1. Classic Cream" },
+      { id: "midnight", name: "2. Midnight Mercedes" },
+      { id: "obsidian", name: "3. Obsidian Range Rover" },
+      { id: "ivory", name: "4. Ivory Porsche" },
+      { id: "emerald", name: "5. Emerald Defender" },
+      { id: "crimson", name: "6. Crimson G-Wagon" },
+      { id: "sapphire", name: "7. Sapphire Rolls-Royce" },
+      { id: "champagne", name: "8. Champagne BMW 7" },
+    ];
+
+    const IMAGE_TEMPLATE_CONFIG = {
+      midnight: {
+        capColor: "#08172e",
+        capBorder: "#d4a64a",
+        rateColor: "#ffffff",
+        capWidth: 218,
+        capRadius: 34,
+        slots: [
+          { x1: 261, x2: 899, y1: 507, y2: 585 },
+          { x1: 261, x2: 900, y1: 647, y2: 725 },
+          { x1: 261, x2: 900, y1: 786, y2: 865 },
+          { x1: 261, x2: 900, y1: 926, y2: 1004 },
+          { x1: 261, x2: 900, y1: 1066, y2: 1143 },
+        ],
+      },
+      obsidian: {
+        capColor: "#12141a",
+        capBorder: "#e6c37a",
+        rateColor: "#f5d782",
+        capWidth: 235,
+        capRadius: 12,
+        slots: [
+          { x1: 172, x2: 944, y1: 518, y2: 592 },
+          { x1: 172, x2: 944, y1: 640, y2: 715 },
+          { x1: 172, x2: 944, y1: 763, y2: 838 },
+          { x1: 172, x2: 944, y1: 886, y2: 960 },
+          { x1: 173, x2: 944, y1: 1009, y2: 1083 },
+        ],
+      },
+      ivory: {
+        capColor: "#08172e",
+        capBorder: "#d4a64a",
+        rateColor: "#ffffff",
+        capWidth: 222,
+        capRadius: 34,
+        slots: [
+          { x1: 268, x2: 924, y1: 508, y2: 582 },
+          { x1: 269, x2: 923, y1: 645, y2: 718 },
+          { x1: 269, x2: 924, y1: 781, y2: 854 },
+          { x1: 269, x2: 924, y1: 917, y2: 990 },
+          { x1: 269, x2: 924, y1: 1052, y2: 1126 },
+        ],
+      },
+      emerald: {
+        capColor: "#062118",
+        capBorder: "#d4a64a",
+        rateColor: "#ffffff",
+        capWidth: 218,
+        capRadius: 24,
+        slots: [
+          { x1: 282, x2: 888, y1: 509, y2: 595 },
+          { x1: 282, x2: 888, y1: 639, y2: 725 },
+          { x1: 282, x2: 888, y1: 770, y2: 856 },
+          { x1: 283, x2: 887, y1: 900, y2: 985 },
+          { x1: 282, x2: 888, y1: 1029, y2: 1115 },
+        ],
+      },
+      crimson: {
+        capColor: "#14090d",
+        capBorder: "#e0b457",
+        rateColor: "#f5d782",
+        capWidth: 218,
+        capRadius: 34,
+        slots: [
+          { x1: 260, x2: 883, y1: 591, y2: 664 },
+          { x1: 260, x2: 885, y1: 720, y2: 794 },
+          { x1: 260, x2: 884, y1: 851, y2: 925 },
+          { x1: 258, x2: 885, y1: 981, y2: 1054 },
+          { x1: 260, x2: 883, y1: 1110, y2: 1185 },
+        ],
+      },
+      sapphire: {
+        capColor: "#071b3c",
+        capBorder: "#e8c468",
+        rateColor: "#ffffff",
+        capWidth: 216,
+        capRadius: 34,
+        slots: [
+          { x1: 283, x2: 883, y1: 526, y2: 603 },
+          { x1: 282, x2: 883, y1: 659, y2: 737 },
+          { x1: 282, x2: 883, y1: 792, y2: 870 },
+          { x1: 282, x2: 883, y1: 926, y2: 1003 },
+          { x1: 283, x2: 883, y1: 1059, y2: 1136 },
+        ],
+      },
+      champagne: {
+        capColor: "#23180d",
+        capBorder: "#c9973b",
+        rateColor: "#f5d782",
+        capWidth: 230,
+        capRadius: 36,
+        slots: [
+          { x1: 205, x2: 927, y1: 457, y2: 538 },
+          { x1: 205, x2: 927, y1: 592, y2: 674 },
+          { x1: 205, x2: 927, y1: 728, y2: 810 },
+          { x1: 205, x2: 927, y1: 863, y2: 946 },
+          { x1: 205, x2: 927, y1: 999, y2: 1081 },
+        ],
+      },
+    };
+
     let state = {
       pages: [DEFAULT_PAGE()],
       activePage: 0,
       autoRupee: true,
       showRate: true,
+      templateId: "classic",
     };
 
     try {
@@ -516,7 +866,7 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-          state = { showRate: true, autoRupee: true, ...parsed };
+          state = { showRate: true, autoRupee: true, templateId: "classic", ...parsed };
         }
       }
     } catch (_) {}
@@ -535,14 +885,29 @@
       showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    // Load base template image
-    const templateImg = new Image();
+    // Load all template images
+    const templateImgs = {};
+    const templateReadyMap = {};
     let templateReady = false;
-    templateImg.onload = () => {
-      templateReady = true;
-      renderPreview();
-    };
-    templateImg.src = window.TEMPLATE_DATA_URL;
+
+    function registerTemplateImage(id, src) {
+      if (!src) return;
+      const img = new Image();
+      img.onload = () => {
+        templateReadyMap[id] = true;
+        if (id === "classic") templateReady = true;
+        if (state.templateId === id) renderPreview();
+      };
+      img.src = src;
+      templateImgs[id] = img;
+    }
+
+    registerTemplateImage("classic", window.TEMPLATE_DATA_URL);
+    if (window.TEMPLATE_IMAGES) {
+      Object.entries(window.TEMPLATE_IMAGES).forEach(([id, src]) => {
+        registerTemplateImage(id, src);
+      });
+    }
 
     function formatRate(raw) {
       const val = (raw || "").trim();
@@ -571,10 +936,21 @@
       ctx.fillText(text, centerX, centerY);
     }
 
-    function renderPageToCanvas(canvas, rows) {
+    function drawRightCapPath(ctx, x1, y1, x2, y2, rRight) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2 - rRight, y1);
+      ctx.quadraticCurveTo(x2, y1, x2, y1 + rRight);
+      ctx.lineTo(x2, y2 - rRight);
+      ctx.quadraticCurveTo(x2, y2, x2 - rRight, y2);
+      ctx.lineTo(x1, y2);
+      ctx.closePath();
+    }
+
+    function renderClassicTemplate(canvas, rows) {
       const ctx = canvas.getContext("2d");
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(templateImg, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(templateImgs.classic, 0, 0, canvas.width, canvas.height);
 
       const fontStack = `'SF Pro Display', 'Helvetica Neue', 'Arial', sans-serif`;
 
@@ -585,7 +961,6 @@
         const cy = (slot.whiteY1 + slot.whiteY2) / 2 + 2;
 
         if (state.showRate) {
-          // Extend the dark navy right cap to hold the rate cleanly (matches output.webp)
           const yTop = slot.whiteY1 - 2;
           const yBot = slot.whiteY2 + 2;
           const cornerRadius = 18;
@@ -618,7 +993,6 @@
             drawFittedText(ctx, rateText, RATE_CENTER_X, cy, RATE_MAX_W, 31, fontStack, "#ffffff");
           }
         } else {
-          // Number Only mode: keep full white pill and center car number across it
           if (numText) {
             drawFittedText(ctx, numText, WHITE_FULL_CENTER_X, cy, WHITE_FULL_MAX_W, 60, fontStack, "#09172b");
           }
@@ -626,13 +1000,140 @@
       });
     }
 
+    function renderImageTemplate(canvas, rows, tplId) {
+      const cfg = IMAGE_TEMPLATE_CONFIG[tplId];
+      const img = templateImgs[tplId];
+      if (!cfg || !img) return;
+
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      const fontStack = `'SF Pro Display', 'Helvetica Neue', 'Arial', sans-serif`;
+
+      cfg.slots.forEach((slot, idx) => {
+        const item = rows[idx] || { number: "", rate: "" };
+        const numText = (item.number || "").trim().toUpperCase();
+        const rateText = formatRate(item.rate);
+        const cy = (slot.y1 + slot.y2) / 2 + 1;
+
+        if (state.showRate) {
+          const effectiveCapW = (slot.x2 - slot.x1 < 500) ? Math.min(cfg.capWidth, 168) : cfg.capWidth;
+          const capX1 = slot.x2 - effectiveCapW;
+          const capX2 = slot.x2 + 2;
+          const yTop = slot.y1 - 1;
+          const yBot = slot.y2 + 1;
+
+          ctx.save();
+          drawRightCapPath(ctx, capX1, yTop, capX2, yBot, cfg.capRadius);
+          ctx.fillStyle = cfg.capColor;
+          ctx.fill();
+
+          // Gold vertical separator line on left of cap
+          ctx.fillStyle = cfg.capBorder;
+          ctx.fillRect(capX1, yTop + 6, 3, yBot - yTop - 12);
+          ctx.restore();
+
+          if (numText) {
+            const numCx = (slot.x1 + capX1) / 2;
+            const numMaxW = capX1 - slot.x1 - 38;
+            drawFittedText(ctx, numText, numCx, cy, numMaxW, 48, fontStack, "#09172b");
+          }
+
+          if (rateText) {
+            const rateCx = (capX1 + capX2) / 2 - 4;
+            const rateMaxW = effectiveCapW - 26;
+            drawFittedText(ctx, rateText, rateCx, cy, rateMaxW, 30, fontStack, cfg.rateColor);
+          }
+        } else {
+          if (numText) {
+            const numCx = (slot.x1 + slot.x2) / 2;
+            const numMaxW = slot.x2 - slot.x1 - 48;
+            drawFittedText(ctx, numText, numCx, cy, numMaxW, 56, fontStack, "#09172b");
+          }
+        }
+      });
+    }
+
+    function renderPageToCanvas(canvas, rows) {
+      if (state.templateId === "classic" || !IMAGE_TEMPLATE_CONFIG[state.templateId]) {
+        renderClassicTemplate(canvas, rows);
+      } else {
+        renderImageTemplate(canvas, rows, state.templateId);
+      }
+    }
+
     function renderPreview() {
-      if (!templateReady) return;
+      if (!templateReadyMap[state.templateId]) return;
       const canvas = document.getElementById("previewCanvas");
       renderPageToCanvas(canvas, state.pages[state.activePage]);
       document.getElementById("previewInfo").textContent =
         `Preview: Page ${state.activePage + 1} of ${state.pages.length} (1050 × 1498 px)`;
     }
+
+    function selectTemplate(id) {
+      state.templateId = id;
+      saveState();
+      renderTemplatePills();
+      renderPreview();
+    }
+
+    function renderTemplatePills() {
+      const sel = document.getElementById("templateSelect");
+      sel.innerHTML = "";
+      TEMPLATES.forEach((tpl) => {
+        const opt = document.createElement("option");
+        opt.value = tpl.id;
+        opt.textContent = tpl.name;
+        if (tpl.id === state.templateId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      document.getElementById("btnOpenGallery").textContent = `🎨 Browse (${TEMPLATES.length})`;
+      document.getElementById("modalTitle").textContent = `Choose Poster Format (${TEMPLATES.length} Designs)`;
+
+      const grid = document.getElementById("templateGalleryGrid");
+      grid.innerHTML = "";
+      TEMPLATES.forEach((tpl) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "tpl-card" + (state.templateId === tpl.id ? " active" : "");
+
+        const img = document.createElement("img");
+        img.alt = tpl.name;
+        img.src = tpl.id === "classic"
+          ? window.TEMPLATE_DATA_URL
+          : (window.TEMPLATE_IMAGES && window.TEMPLATE_IMAGES[tpl.id]) || "";
+
+        const label = document.createElement("span");
+        label.textContent = tpl.name;
+
+        card.append(img, label);
+        card.onclick = () => {
+          selectTemplate(tpl.id);
+          document.getElementById("templateModal").classList.remove("open");
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById("templateSelect").onchange = (e) => {
+      selectTemplate(e.target.value);
+    };
+
+    const templateModal = document.getElementById("templateModal");
+    document.getElementById("btnOpenGallery").onclick = () => {
+      templateModal.classList.add("open");
+    };
+    document.getElementById("btnCloseGallery").onclick = () => {
+      templateModal.classList.remove("open");
+    };
+    templateModal.onclick = (e) => {
+      if (e.target === templateModal) templateModal.classList.remove("open");
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") templateModal.classList.remove("open");
+    });
 
     function renderPagesBar() {
       const bar = document.getElementById("pagesBar");
@@ -725,6 +1226,7 @@
       chkAutoRupee.closest(".toggle-label").style.display = state.showRate ? "flex" : "none";
       document.getElementById("btnModeWithRate").classList.toggle("active", state.showRate);
       document.getElementById("btnModeNumberOnly").classList.toggle("active", !state.showRate);
+      renderTemplatePills();
       renderPagesBar();
       renderRowsEditor();
       renderPreview();
@@ -937,26 +1439,123 @@
       renderUI();
     };
 
-    // Bulk paste
+    // Bulk paste & Photo/File OCR upload
     const bulkBox = document.getElementById("bulkBox");
+    const ocrStatus = document.getElementById("ocrStatus");
+    const bulkFileInput = document.getElementById("bulkFileInput");
+
     document.getElementById("btnBulkToggle").onclick = () => {
       bulkBox.classList.toggle("open");
     };
     document.getElementById("btnBulkCancel").onclick = () => {
       bulkBox.classList.remove("open");
     };
-    document.getElementById("btnBulkApply").onclick = () => {
-      const raw = document.getElementById("bulkInput").value.trim();
-      if (!raw) return;
+
+    function normalizePlateToken(raw) {
+      const compact = raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      // Match Indian vehicle plate structure: 2 state letters + 2 district digits + 0-3 series letters + 3-4 trailing digits
+      const m = compact.match(/^([A-Z]{2})([0-9OILF]{2}|[0-9OIL]{1})([A-Z0-9]{0,3}?)([0-9OILF]{3,4})$/);
+      if (!m) return null;
+
+      const fixDigits = (s) => s.replace(/[OQ]/g, "0").replace(/[IL]/g, "1").replace(/F/g, "7");
+      const fixLetters = (s) => s.replace(/0/g, "O").replace(/1/g, "I");
+
+      const stateCode = m[1];
+      const district = fixDigits(m[2]);
+      const series = fixLetters(m[3]);
+      const regNum = fixDigits(m[4]);
+
+      if (!/^\d{1,2}$/.test(district) || !/^\d{3,4}$/.test(regNum)) return null;
+      return stateCode + district + series + regNum;
+    }
+
+    function extractRateFromSegment(seg) {
+      if (!seg) return "";
+      // Remove trailing serial numbers like "17." belonging to the next column
+      const cleanedSeg = seg.replace(/\s+\d{1,2}[.)]\s*$/, "").trim();
+      // Match currency/number like "₹3,50,000", "3,50,000", "350000", or "7 3,30,000" (OCR misreading ₹ as 7)
+      const m = cleanedSeg.match(/(?:₹|Rs\.?|[Zz7]\s+)?([0-9]{1,3}(?:,[0-9]{2,3})+|[0-9]{4,8})(?:\s*(?:L|K|lakh|lac|cr))?/i);
+      if (m) {
+        return m[1].replace(/,/g, "");
+      }
+      return "";
+    }
+
+    function parseBulkLines(raw, isOcr = false) {
       const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const parsed = lines.map((line) => {
-        // Split by tab, comma, dash, pipe, or multiple spaces / last space
-        const match = line.match(/^([A-Za-z0-9]+)\s*[-|,\t:]?\s*(.*)$/);
-        if (match) {
-          return { number: match[1].toUpperCase(), rate: match[2].trim() };
+      const parsed = [];
+
+      // Global plate-like token regex (handles 1 or 2 columns per line)
+      const plateRegex = /\b([A-Za-z]{2}[\s-]*[0-9OILoil]{1,2}[\s-]*[A-Za-z0-9]{0,3}[\s-]*[0-9OILFoilf]{3,4})\b/g;
+
+      for (const rawLine of lines) {
+        const matches = [...rawLine.matchAll(plateRegex)];
+        const validMatches = [];
+        for (const m of matches) {
+          const norm = normalizePlateToken(m[1]);
+          if (norm) {
+            validMatches.push({
+              number: norm,
+              start: m.index,
+              end: m.index + m[0].length,
+            });
+          }
         }
-        return { number: line.toUpperCase(), rate: "" };
+
+        if (validMatches.length > 0) {
+          for (let i = 0; i < validMatches.length; i++) {
+            const cur = validMatches[i];
+            const nextStart = i + 1 < validMatches.length ? validMatches[i + 1].start : rawLine.length;
+            const between = rawLine.slice(cur.end, nextStart);
+            const rate = extractRateFromSegment(between);
+            parsed.push({ number: cur.number, rate });
+          }
+          continue;
+        }
+
+        // Only use generic fallback for manual text paste, NOT for noisy OCR headers/footers
+        if (!isOcr) {
+          const cleaned = rawLine.replace(/^\s*(?:\d{1,2}[.)]\s*|[-•*]\s*)/, "").trim();
+          const fallback = cleaned.match(/^([A-Za-z0-9]{4,14})\s*[-|,\t:]?\s*(.*)$/);
+          if (fallback && /\d/.test(fallback[1])) {
+            parsed.push({ number: fallback[1].toUpperCase(), rate: (fallback[2] || "").trim() });
+          }
+        }
+      }
+      return parsed;
+    }
+
+    function preprocessImageForOCR(file) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          const scale = Math.min(2, Math.max(1, 1800 / Math.max(img.width, img.height)));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          const ctx = c.getContext("2d");
+          ctx.filter = "grayscale(100%) contrast(155%) brightness(108%)";
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          resolve(c);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        };
+        img.src = url;
       });
+    }
+
+    function applyParsedEntries(parsed, closeAfter = true) {
+      if (!parsed.length) {
+        showToast("No valid vehicle numbers found");
+        return;
+      }
+
+      const hasAnyRate = parsed.some((p) => p.rate && p.rate.trim().length > 0);
+      state.showRate = hasAnyRate;
 
       const newPages = [];
       for (let i = 0; i < parsed.length; i += 5) {
@@ -965,13 +1564,111 @@
         newPages.push(chunk);
       }
 
-      if (newPages.length > 0) {
-        state.pages = newPages;
-        state.activePage = 0;
-        saveState();
-        renderUI();
-        bulkBox.classList.remove("open");
-        showToast(`Loaded ${parsed.length} numbers across ${newPages.length} page(s)`);
+      state.pages = newPages;
+      state.activePage = 0;
+      saveState();
+      renderUI();
+      if (closeAfter) bulkBox.classList.remove("open");
+      showToast(`Loaded ${parsed.length} numbers across ${newPages.length} page(s)`);
+    }
+
+    document.getElementById("btnBulkApply").onclick = () => {
+      const raw = document.getElementById("bulkInput").value.trim();
+      if (!raw) return;
+      applyParsedEntries(parseBulkLines(raw), true);
+    };
+
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = () => reject(new Error("OCR engine load failed (internet required for image OCR)"));
+        document.head.appendChild(s);
+      });
+    }
+
+    const uploadModal = document.getElementById("uploadModal");
+    const uploadPreviewImg = document.getElementById("uploadPreviewImg");
+    const uploadFileLabel = document.getElementById("uploadFileLabel");
+    const uploadExtractedText = document.getElementById("uploadExtractedText");
+
+    document.getElementById("btnCloseUploadModal").onclick = () => {
+      uploadModal.classList.remove("open");
+    };
+    uploadModal.onclick = (e) => {
+      if (e.target === uploadModal) uploadModal.classList.remove("open");
+    };
+    document.getElementById("btnUploadRechoose").onclick = () => {
+      bulkFileInput.value = "";
+      bulkFileInput.click();
+    };
+    document.getElementById("btnUploadApply").onclick = () => {
+      const raw = uploadExtractedText.value.trim();
+      if (!raw) return;
+      applyParsedEntries(parseBulkLines(raw), true);
+      uploadModal.classList.remove("open");
+    };
+
+    document.getElementById("btnBulkUpload").onclick = () => {
+      bulkFileInput.value = "";
+      bulkFileInput.click();
+    };
+
+    bulkFileInput.onchange = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      uploadModal.classList.add("open");
+      uploadExtractedText.value = "";
+
+      if (file.type === "text/plain" || /\.(txt|csv)$/i.test(file.name)) {
+        uploadPreviewImg.style.display = "none";
+        uploadFileLabel.style.display = "block";
+        uploadFileLabel.textContent = `📄 ${file.name}`;
+        const text = await file.text();
+        const parsed = parseBulkLines(text);
+        uploadExtractedText.value = parsed.length
+          ? parsed.map((p) => (p.rate ? `${p.number} ${p.rate}` : p.number)).join("\n")
+          : text;
+        ocrStatus.classList.add("show");
+        ocrStatus.textContent = `✅ Found ${parsed.length} numbers — review & click "Fill Selected Format"`;
+        return;
+      }
+
+      if (file.type.startsWith("image/")) {
+        uploadFileLabel.style.display = "none";
+        uploadPreviewImg.style.display = "block";
+        uploadPreviewImg.src = URL.createObjectURL(file);
+
+        ocrStatus.classList.add("show");
+        ocrStatus.textContent = "⏳ Loading OCR engine...";
+        try {
+          const Tesseract = await loadTesseract();
+          const prepared = await preprocessImageForOCR(file);
+          const result = await Tesseract.recognize(prepared, "eng", {
+            logger: (m) => {
+              if (m.status === "recognizing text") {
+                const pct = Math.round((m.progress || 0) * 100);
+                ocrStatus.textContent = `🔍 Reading image text... ${pct}%`;
+              }
+            },
+          });
+          const extracted = (result && result.data && result.data.text) ? result.data.text.trim() : "";
+          const parsed = parseBulkLines(extracted, true);
+          uploadExtractedText.value = parsed.length
+            ? parsed.map((p) => (p.rate ? `${p.number} ${p.rate}` : p.number)).join("\n")
+            : extracted;
+
+          if (parsed.length > 0) {
+            ocrStatus.textContent = `✅ Extracted ${parsed.length} numbers — review & click "Fill Selected Format"`;
+          } else {
+            ocrStatus.textContent = "⚠️ Could not detect numbers clearly — edit text on the right if needed.";
+          }
+        } catch (err) {
+          ocrStatus.textContent = `❌ ${err.message || "Failed to read image"}`;
+        }
       }
     };
 
