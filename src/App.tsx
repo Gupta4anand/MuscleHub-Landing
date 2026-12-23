@@ -7,7 +7,7 @@ import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { PrivacyPolicy } from './pages/PrivacyPolicy';
 import { AccountDeletion } from './pages/AccountDeletion';
-import { Signature } from './pages/Signature';
+// import { Signature } from './pages/Signature';
 
 export default function App() {
   const location = useLocation();
@@ -39,7 +39,7 @@ export default function App() {
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
-        <Route path="/signature" element={<Signature />} />
+        {/* <Route path="/signature" element={<Signature />} /> */}
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
